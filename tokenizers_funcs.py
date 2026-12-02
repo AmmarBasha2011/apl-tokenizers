@@ -1,0 +1,265 @@
+"""مولّد تلقائياً — مكتبة tokenizers لـ APL.
+
+تجزئة النصوص السريعة.
+
+كل الأسماء وُلّدت آلياً من معرّفات الحزمة الحقيقية tokenizers، وتُرجم كل اسم إلى مسار
+Python كامل. كل عنصر يشير إلى كائن Python حقيقي في الحزمة.
+"""
+
+import re
+
+TOKENIZERS_FUNCS = {
+    "مجزئات_اديد_توكين": "tokenizers.AddedToken",
+    "مجزئات_بر_توكينيزيد_نص": "tokenizers.PreTokenizedString",
+    "مجزئات_بر_توكينيزيد_نص_إلى_ينكودينج": "tokenizers.PreTokenizedString.to_encoding",
+    "مجزئات_بر_توكينيزيد_نص_توكينيز": "tokenizers.PreTokenizedString.tokenize",
+    "مجزئات_بر_توكينيزيد_نص_جلب_سبليتس": "tokenizers.PreTokenizedString.get_splits",
+    "مجزئات_بر_توكينيزيد_نص_قسّم": "tokenizers.PreTokenizedString.split",
+    "مجزئات_بر_توكينيزيد_نص_نورماليز": "tokenizers.PreTokenizedString.normalize",
+    "مجزئات_بر_توكينيزيرس_بر_توكينيزير": "tokenizers.pre_tokenizers.PreTokenizer",
+    "مجزئات_بر_توكينيزيرس_بر_توكينيزير_بر_توكينيز": "tokenizers.pre_tokenizers.PreTokenizer.pre_tokenize",
+    "مجزئات_بر_توكينيزيرس_بر_توكينيزير_بر_توكينيز_نص": "tokenizers.pre_tokenizers.PreTokenizer.pre_tokenize_str",
+    "مجزئات_بر_توكينيزيرس_بر_توكينيزير_كوستوم": "tokenizers.pre_tokenizers.PreTokenizer.custom",
+    "مجزئات_بر_توكينيزيرس_بونكتواتيون": "tokenizers.pre_tokenizers.Punctuation",
+    "مجزئات_بر_توكينيزيرس_بيت_ليفيل": "tokenizers.pre_tokenizers.ByteLevel",
+    "مجزئات_بر_توكينيزيرس_بيت_ليفيل_الفابيت": "tokenizers.pre_tokenizers.ByteLevel.alphabet",
+    "مجزئات_بر_توكينيزيرس_بيرت_بر_توكينيزير": "tokenizers.pre_tokenizers.BertPreTokenizer",
+    "مجزئات_بر_توكينيزيرس_تسلسل": "tokenizers.pre_tokenizers.Sequence",
+    "مجزئات_بر_توكينيزيرس_ثابت_طول": "tokenizers.pre_tokenizers.FixedLength",
+    "مجزئات_بر_توكينيزيرس_حرف_ديليميتير_قسّم": "tokenizers.pre_tokenizers.CharDelimiterSplit",
+    "مجزئات_بر_توكينيزيرس_ديجيتس": "tokenizers.pre_tokenizers.Digits",
+    "مجزئات_بر_توكينيزيرس_قسّم": "tokenizers.pre_tokenizers.Split",
+    "مجزئات_بر_توكينيزيرس_ميتاسباك": "tokenizers.pre_tokenizers.Metaspace",
+    "مجزئات_بر_توكينيزيرس_ونيكود_سكريبتس": "tokenizers.pre_tokenizers.UnicodeScripts",
+    "مجزئات_بر_توكينيزيرس_وهيتيسباك": "tokenizers.pre_tokenizers.Whitespace",
+    "مجزئات_بر_توكينيزيرس_وهيتيسباك_قسّم": "tokenizers.pre_tokenizers.WhitespaceSplit",
+    "مجزئات_بروسيسورس_بوست_بروسيسور": "tokenizers.processors.PostProcessor",
+    "مجزئات_بروسيسورس_بوست_بروسيسور_بروسيس": "tokenizers.processors.PostProcessor.process",
+    "مجزئات_بروسيسورس_بوست_بروسيسور_نوم_سبيسيال_توكينس_إلى_أضف": "tokenizers.processors.PostProcessor.num_special_tokens_to_add",
+    "مجزئات_بروسيسورس_بيت_ليفيل": "tokenizers.processors.ByteLevel",
+    "مجزئات_بروسيسورس_بيرت_بروسيسينج": "tokenizers.processors.BertProcessing",
+    "مجزئات_بروسيسورس_تسلسل": "tokenizers.processors.Sequence",
+    "مجزئات_بروسيسورس_تيمبلات_بروسيسينج": "tokenizers.processors.TemplateProcessing",
+    "مجزئات_بروسيسورس_روبيرتا_بروسيسينج": "tokenizers.processors.RobertaProcessing",
+    "مجزئات_ترينيرس_ب_ترينير": "tokenizers.trainers.BpeTrainer",
+    "مجزئات_ترينيرس_ب_ترينير_جلب_كلمة_عدد": "tokenizers.trainers.BpeTrainer.get_word_count",
+    "مجزئات_ترينيرس_باريتي_ب_ترينير": "tokenizers.trainers.ParityBpeTrainer",
+    "مجزئات_ترينيرس_باريتي_ب_ترينير_ترين_فروم_مكرر": "tokenizers.trainers.ParityBpeTrainer.train_from_iterator",
+    "مجزئات_ترينيرس_ترينير": "tokenizers.trainers.Trainer",
+    "مجزئات_ترينيرس_كلمة_بيك_ترينير": "tokenizers.trainers.WordPieceTrainer",
+    "مجزئات_ترينيرس_كلمة_ليفيل_ترينير": "tokenizers.trainers.WordLevelTrainer",
+    "مجزئات_ترينيرس_ونيجرام_ترينير": "tokenizers.trainers.UnigramTrainer",
+    "مجزئات_توكين": "tokenizers.Token",
+    "مجزئات_توكين_اس_صف": "tokenizers.Token.as_tuple",
+    "مجزئات_توكينيزير": "tokenizers.Tokenizer",
+    "مجزئات_توكينيزير_أضف_توكينس": "tokenizers.Tokenizer.add_tokens",
+    "مجزئات_توكينيزير_أضف_سبيسيال_توكينس": "tokenizers.Tokenizer.add_special_tokens",
+    "مجزئات_توكينيزير_إلى_نص": "tokenizers.Tokenizer.to_str",
+    "مجزئات_توكينيزير_اسينك_ديكود_باتش": "tokenizers.Tokenizer.async_decode_batch",
+    "مجزئات_توكينيزير_اسينك_ينكود": "tokenizers.Tokenizer.async_encode",
+    "مجزئات_توكينيزير_اسينك_ينكود_باتش": "tokenizers.Tokenizer.async_encode_batch",
+    "مجزئات_توكينيزير_اسينك_ينكود_باتش_فاست": "tokenizers.Tokenizer.async_encode_batch_fast",
+    "مجزئات_توكينيزير_بوست_بروسيس": "tokenizers.Tokenizer.post_process",
+    "مجزئات_توكينيزير_ترين": "tokenizers.Tokenizer.train",
+    "مجزئات_توكينيزير_ترين_فروم_مكرر": "tokenizers.Tokenizer.train_from_iterator",
+    "مجزئات_توكينيزير_توكين_إلى_يد": "tokenizers.Tokenizer.token_to_id",
+    "مجزئات_توكينيزير_جلب_اديد_توكينس_ديكودير": "tokenizers.Tokenizer.get_added_tokens_decoder",
+    "مجزئات_توكينيزير_جلب_فوكاب": "tokenizers.Tokenizer.get_vocab",
+    "مجزئات_توكينيزير_جلب_فوكاب_حجم": "tokenizers.Tokenizer.get_vocab_size",
+    "مجزئات_توكينيزير_ديكود": "tokenizers.Tokenizer.decode",
+    "مجزئات_توكينيزير_ديكود_باتش": "tokenizers.Tokenizer.decode_batch",
+    "مجزئات_توكينيزير_ساف": "tokenizers.Tokenizer.save",
+    "مجزئات_توكينيزير_فروم_بريترينيد": "tokenizers.Tokenizer.from_pretrained",
+    "مجزئات_توكينيزير_فروم_بوفير": "tokenizers.Tokenizer.from_buffer",
+    "مجزئات_توكينيزير_فروم_ملف": "tokenizers.Tokenizer.from_file",
+    "مجزئات_توكينيزير_فروم_نص": "tokenizers.Tokenizer.from_str",
+    "مجزئات_توكينيزير_نو_بادينج": "tokenizers.Tokenizer.no_padding",
+    "مجزئات_توكينيزير_نو_ترونكاتيون": "tokenizers.Tokenizer.no_truncation",
+    "مجزئات_توكينيزير_نوم_سبيسيال_توكينس_إلى_أضف": "tokenizers.Tokenizer.num_special_tokens_to_add",
+    "مجزئات_توكينيزير_يد_إلى_توكين": "tokenizers.Tokenizer.id_to_token",
+    "مجزئات_توكينيزير_ينابل_بادينج": "tokenizers.Tokenizer.enable_padding",
+    "مجزئات_توكينيزير_ينابل_ترونكاتيون": "tokenizers.Tokenizer.enable_truncation",
+    "مجزئات_توكينيزير_ينكود": "tokenizers.Tokenizer.encode",
+    "مجزئات_توكينيزير_ينكود_باتش": "tokenizers.Tokenizer.encode_batch",
+    "مجزئات_توكينيزير_ينكود_باتش_فاست": "tokenizers.Tokenizer.encode_batch_fast",
+    "مجزئات_تولس_فيسواليزير_HTML_بودي": "tokenizers.tools.visualizer.HTMLBody",
+    "مجزئات_تولس_فيسواليزير_اليجنيد": "tokenizers.tools.visualizer.Aligned",
+    "مجزئات_تولس_فيسواليزير_انوتاتيون": "tokenizers.tools.visualizer.Annotation",
+    "مجزئات_تولس_فيسواليزير_حرف_حالة": "tokenizers.tools.visualizer.CharState",
+    "مجزئات_تولس_فيسواليزير_حرف_حالة_قسّم_مفتاح": "tokenizers.tools.visualizer.CharState.partition_key",
+    "مجزئات_تولس_فيسواليزير_حرف_حالة_مفتاح": "tokenizers.tools.visualizer.CharStateKey",
+    "مجزئات_تولس_فيسواليزير_ينكودينج_فيسواليزير": "tokenizers.tools.visualizer.EncodingVisualizer",
+    "مجزئات_تولس_فيسواليزير_ينكودينج_فيسواليزير_كالكولات_لابيل_كولورس": "tokenizers.tools.visualizer.EncodingVisualizer.calculate_label_colors",
+    "مجزئات_تولس_فيسواليزير_ينكودينج_فيسواليزير_كونسيكوتيف_تشارس_إلى_هتمل": "tokenizers.tools.visualizer.EncodingVisualizer.consecutive_chars_to_html",
+    "مجزئات_ديكوديرس_BPE_ديكودير": "tokenizers.decoders.BPEDecoder",
+    "مجزئات_ديكوديرس_CTC": "tokenizers.decoders.CTC",
+    "مجزئات_ديكوديرس_بيت_فالباك": "tokenizers.decoders.ByteFallback",
+    "مجزئات_ديكوديرس_بيت_ليفيل": "tokenizers.decoders.ByteLevel",
+    "مجزئات_ديكوديرس_تسلسل": "tokenizers.decoders.Sequence",
+    "مجزئات_ديكوديرس_ديكود_تدفق": "tokenizers.decoders.DecodeStream",
+    "مجزئات_ديكوديرس_ديكود_تدفق_ستيب": "tokenizers.decoders.DecodeStream.step",
+    "مجزئات_ديكوديرس_ديكودير": "tokenizers.decoders.Decoder",
+    "مجزئات_ديكوديرس_ديكودير_ديكود": "tokenizers.decoders.Decoder.decode",
+    "مجزئات_ديكوديرس_ديكودير_كوستوم": "tokenizers.decoders.Decoder.custom",
+    "مجزئات_ديكوديرس_ريبلاك": "tokenizers.decoders.Replace",
+    "مجزئات_ديكوديرس_ستريب": "tokenizers.decoders.Strip",
+    "مجزئات_ديكوديرس_فوس": "tokenizers.decoders.Fuse",
+    "مجزئات_ديكوديرس_كلمة_بيك": "tokenizers.decoders.WordPiece",
+    "مجزئات_ديكوديرس_ميتاسباك": "tokenizers.decoders.Metaspace",
+    "مجزئات_ريجيكس": "tokenizers.Regex",
+    "مجزئات_قسّم_ديليميتير_بيهافيور": "tokenizers.SplitDelimiterBehavior",
+    "مجزئات_موديلس_BPE": "tokenizers.models.BPE",
+    "مجزئات_موديلس_BPE_اقرأ_ملف": "tokenizers.models.BPE.read_file",
+    "مجزئات_موديلس_BPE_فروم_ملف": "tokenizers.models.BPE.from_file",
+    "مجزئات_موديلس_كلمة_بيك": "tokenizers.models.WordPiece",
+    "مجزئات_موديلس_كلمة_بيك_اقرأ_ملف": "tokenizers.models.WordPiece.read_file",
+    "مجزئات_موديلس_كلمة_بيك_فروم_ملف": "tokenizers.models.WordPiece.from_file",
+    "مجزئات_موديلس_كلمة_ليفيل": "tokenizers.models.WordLevel",
+    "مجزئات_موديلس_كلمة_ليفيل_اقرأ_ملف": "tokenizers.models.WordLevel.read_file",
+    "مجزئات_موديلس_كلمة_ليفيل_فروم_ملف": "tokenizers.models.WordLevel.from_file",
+    "مجزئات_موديلس_موديل": "tokenizers.models.Model",
+    "مجزئات_موديلس_موديل_توكين_إلى_يد": "tokenizers.models.Model.token_to_id",
+    "مجزئات_موديلس_موديل_توكينيز": "tokenizers.models.Model.tokenize",
+    "مجزئات_موديلس_موديل_جلب_ترينير": "tokenizers.models.Model.get_trainer",
+    "مجزئات_موديلس_موديل_ساف": "tokenizers.models.Model.save",
+    "مجزئات_موديلس_موديل_يد_إلى_توكين": "tokenizers.models.Model.id_to_token",
+    "مجزئات_موديلس_ونيجرام": "tokenizers.models.Unigram",
+    "مجزئات_نورماليزيد_نص": "tokenizers.NormalizedString",
+    "مجزئات_نورماليزيد_نص_ألحق": "tokenizers.NormalizedString.append",
+    "مجزئات_نورماليزيد_نص_امسح": "tokenizers.NormalizedString.clear",
+    "مجزئات_نورماليزيد_نص_بريبيند": "tokenizers.NormalizedString.prepend",
+    "مجزئات_نورماليزيد_نص_رستريب": "tokenizers.NormalizedString.rstrip",
+    "مجزئات_نورماليزيد_نص_ريبلاك": "tokenizers.NormalizedString.replace",
+    "مجزئات_نورماليزيد_نص_ستريب": "tokenizers.NormalizedString.strip",
+    "مجزئات_نورماليزيد_نص_شريحة": "tokenizers.NormalizedString.slice",
+    "مجزئات_نورماليزيد_نص_صفّي": "tokenizers.NormalizedString.filter",
+    "مجزئات_نورماليزيد_نص_طبّق": "tokenizers.NormalizedString.map",
+    "مجزئات_نورماليزيد_نص_فور_يتش": "tokenizers.NormalizedString.for_each",
+    "مجزئات_نورماليزيد_نص_قسّم": "tokenizers.NormalizedString.split",
+    "مجزئات_نورماليزيد_نص_لستريب": "tokenizers.NormalizedString.lstrip",
+    "مجزئات_نورماليزيد_نص_لويركاس": "tokenizers.NormalizedString.lowercase",
+    "مجزئات_نورماليزيد_نص_نفد": "tokenizers.NormalizedString.nfd",
+    "مجزئات_نورماليزيد_نص_نفك": "tokenizers.NormalizedString.nfc",
+    "مجزئات_نورماليزيد_نص_نفك_2": "tokenizers.NormalizedString.nfkc",
+    "مجزئات_نورماليزيد_نص_نفكد": "tokenizers.NormalizedString.nfkd",
+    "مجزئات_نورماليزيد_نص_وبيركاس": "tokenizers.NormalizedString.uppercase",
+    "مجزئات_نورماليزيرس_NFC": "tokenizers.normalizers.NFC",
+    "مجزئات_نورماليزيرس_NFD": "tokenizers.normalizers.NFD",
+    "مجزئات_نورماليزيرس_NFKC": "tokenizers.normalizers.NFKC",
+    "مجزئات_نورماليزيرس_NFKD": "tokenizers.normalizers.NFKD",
+    "مجزئات_نورماليزيرس_بريبيند": "tokenizers.normalizers.Prepend",
+    "مجزئات_نورماليزيرس_بريكومبيليد": "tokenizers.normalizers.Precompiled",
+    "مجزئات_نورماليزيرس_بيت_ليفيل": "tokenizers.normalizers.ByteLevel",
+    "مجزئات_نورماليزيرس_بيرت_نورماليزير": "tokenizers.normalizers.BertNormalizer",
+    "مجزئات_نورماليزيرس_تسلسل": "tokenizers.normalizers.Sequence",
+    "مجزئات_نورماليزيرس_ريبلاك": "tokenizers.normalizers.Replace",
+    "مجزئات_نورماليزيرس_ستريب": "tokenizers.normalizers.Strip",
+    "مجزئات_نورماليزيرس_ستريب_اكسينتس": "tokenizers.normalizers.StripAccents",
+    "مجزئات_نورماليزيرس_لويركاس": "tokenizers.normalizers.Lowercase",
+    "مجزئات_نورماليزيرس_نمت": "tokenizers.normalizers.Nmt",
+    "مجزئات_نورماليزيرس_نورماليزير": "tokenizers.normalizers.Normalizer",
+    "مجزئات_نورماليزيرس_نورماليزير_كوستوم": "tokenizers.normalizers.Normalizer.custom",
+    "مجزئات_نورماليزيرس_نورماليزير_نورماليز": "tokenizers.normalizers.Normalizer.normalize",
+    "مجزئات_نورماليزيرس_نورماليزير_نورماليز_نص": "tokenizers.normalizers.Normalizer.normalize_str",
+    "مجزئات_نورماليزيرس_ونيكود_نورماليزير_فروم_نص": "tokenizers.normalizers.unicode_normalizer_from_str",
+    "مجزئات_وفسيت_ريفيرينتيال": "tokenizers.OffsetReferential",
+    "مجزئات_وفسيت_نوع": "tokenizers.OffsetType",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير": "tokenizers.implementations.base_tokenizer.BaseTokenizer",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_أضف_توكينس": "tokenizers.implementations.base_tokenizer.BaseTokenizer.add_tokens",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_أضف_سبيسيال_توكينس": "tokenizers.implementations.base_tokenizer.BaseTokenizer.add_special_tokens",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_إلى_نص": "tokenizers.implementations.base_tokenizer.BaseTokenizer.to_str",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_اسينك_ديكود_باتش": "tokenizers.implementations.base_tokenizer.BaseTokenizer.async_decode_batch",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_اسينك_ينكود_باتش": "tokenizers.implementations.base_tokenizer.BaseTokenizer.async_encode_batch",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_اسينك_ينكود_باتش_فاست": "tokenizers.implementations.base_tokenizer.BaseTokenizer.async_encode_batch_fast",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_بوست_بروسيس": "tokenizers.implementations.base_tokenizer.BaseTokenizer.post_process",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_توكين_إلى_يد": "tokenizers.implementations.base_tokenizer.BaseTokenizer.token_to_id",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_جلب_اديد_توكينس_ديكودير": "tokenizers.implementations.base_tokenizer.BaseTokenizer.get_added_tokens_decoder",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_جلب_فوكاب": "tokenizers.implementations.base_tokenizer.BaseTokenizer.get_vocab",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_جلب_فوكاب_حجم": "tokenizers.implementations.base_tokenizer.BaseTokenizer.get_vocab_size",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ديكود": "tokenizers.implementations.base_tokenizer.BaseTokenizer.decode",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ديكود_باتش": "tokenizers.implementations.base_tokenizer.BaseTokenizer.decode_batch",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ساف": "tokenizers.implementations.base_tokenizer.BaseTokenizer.save",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ساف_موديل": "tokenizers.implementations.base_tokenizer.BaseTokenizer.save_model",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_نو_بادينج": "tokenizers.implementations.base_tokenizer.BaseTokenizer.no_padding",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_نو_ترونكاتيون": "tokenizers.implementations.base_tokenizer.BaseTokenizer.no_truncation",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_نورماليز": "tokenizers.implementations.base_tokenizer.BaseTokenizer.normalize",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_نوم_سبيسيال_توكينس_إلى_أضف": "tokenizers.implementations.base_tokenizer.BaseTokenizer.num_special_tokens_to_add",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_يد_إلى_توكين": "tokenizers.implementations.base_tokenizer.BaseTokenizer.id_to_token",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ينابل_بادينج": "tokenizers.implementations.base_tokenizer.BaseTokenizer.enable_padding",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ينابل_ترونكاتيون": "tokenizers.implementations.base_tokenizer.BaseTokenizer.enable_truncation",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ينكود": "tokenizers.implementations.base_tokenizer.BaseTokenizer.encode",
+    "مجزئات_يمبليمينتاتيونس_أساس_توكينيزير_أساس_توكينيزير_ينكود_باتش": "tokenizers.implementations.base_tokenizer.BaseTokenizer.encode_batch",
+    "مجزئات_يمبليمينتاتيونس_بيت_ليفيل_ب_بيت_ليفيل_BPE_توكينيزير": "tokenizers.implementations.byte_level_bpe.ByteLevelBPETokenizer",
+    "مجزئات_يمبليمينتاتيونس_بيت_ليفيل_ب_بيت_ليفيل_BPE_توكينيزير_ترين": "tokenizers.implementations.byte_level_bpe.ByteLevelBPETokenizer.train",
+    "مجزئات_يمبليمينتاتيونس_بيت_ليفيل_ب_بيت_ليفيل_BPE_توكينيزير_ترين_فروم_مكرر": "tokenizers.implementations.byte_level_bpe.ByteLevelBPETokenizer.train_from_iterator",
+    "مجزئات_يمبليمينتاتيونس_بيت_ليفيل_ب_بيت_ليفيل_BPE_توكينيزير_فروم_ملف": "tokenizers.implementations.byte_level_bpe.ByteLevelBPETokenizer.from_file",
+    "مجزئات_يمبليمينتاتيونس_بيرت_وردبيك_بيرت_كلمة_بيك_توكينيزير": "tokenizers.implementations.bert_wordpiece.BertWordPieceTokenizer",
+    "مجزئات_يمبليمينتاتيونس_بيرت_وردبيك_بيرت_كلمة_بيك_توكينيزير_ترين": "tokenizers.implementations.bert_wordpiece.BertWordPieceTokenizer.train",
+    "مجزئات_يمبليمينتاتيونس_بيرت_وردبيك_بيرت_كلمة_بيك_توكينيزير_ترين_فروم_مكرر": "tokenizers.implementations.bert_wordpiece.BertWordPieceTokenizer.train_from_iterator",
+    "مجزئات_يمبليمينتاتيونس_بيرت_وردبيك_بيرت_كلمة_بيك_توكينيزير_فروم_ملف": "tokenizers.implementations.bert_wordpiece.BertWordPieceTokenizer.from_file",
+    "مجزئات_يمبليمينتاتيونس_حرف_ليفيل_ب_حرف_BPE_توكينيزير": "tokenizers.implementations.char_level_bpe.CharBPETokenizer",
+    "مجزئات_يمبليمينتاتيونس_حرف_ليفيل_ب_حرف_BPE_توكينيزير_ترين": "tokenizers.implementations.char_level_bpe.CharBPETokenizer.train",
+    "مجزئات_يمبليمينتاتيونس_حرف_ليفيل_ب_حرف_BPE_توكينيزير_ترين_فروم_مكرر": "tokenizers.implementations.char_level_bpe.CharBPETokenizer.train_from_iterator",
+    "مجزئات_يمبليمينتاتيونس_حرف_ليفيل_ب_حرف_BPE_توكينيزير_فروم_ملف": "tokenizers.implementations.char_level_bpe.CharBPETokenizer.from_file",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ب_سينتينك_بيك_BPE_توكينيزير": "tokenizers.implementations.sentencepiece_bpe.SentencePieceBPETokenizer",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ب_سينتينك_بيك_BPE_توكينيزير_ترين": "tokenizers.implementations.sentencepiece_bpe.SentencePieceBPETokenizer.train",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ب_سينتينك_بيك_BPE_توكينيزير_ترين_فروم_مكرر": "tokenizers.implementations.sentencepiece_bpe.SentencePieceBPETokenizer.train_from_iterator",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ب_سينتينك_بيك_BPE_توكينيزير_فروم_ملف": "tokenizers.implementations.sentencepiece_bpe.SentencePieceBPETokenizer.from_file",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ونيجرام_سينتينك_بيك_ونيجرام_توكينيزير": "tokenizers.implementations.sentencepiece_unigram.SentencePieceUnigramTokenizer",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ونيجرام_سينتينك_بيك_ونيجرام_توكينيزير_ترين": "tokenizers.implementations.sentencepiece_unigram.SentencePieceUnigramTokenizer.train",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ونيجرام_سينتينك_بيك_ونيجرام_توكينيزير_ترين_فروم_مكرر": "tokenizers.implementations.sentencepiece_unigram.SentencePieceUnigramTokenizer.train_from_iterator",
+    "مجزئات_يمبليمينتاتيونس_سينتينسيبيك_ونيجرام_سينتينك_بيك_ونيجرام_توكينيزير_فروم_سبم": "tokenizers.implementations.sentencepiece_unigram.SentencePieceUnigramTokenizer.from_spm",
+    "مجزئات_ينكودينج": "tokenizers.Encoding",
+    "مجزئات_ينكودينج_ترونكات": "tokenizers.Encoding.truncate",
+    "مجزئات_ينكودينج_توكين_إلى_تسلسل": "tokenizers.Encoding.token_to_sequence",
+    "مجزئات_ينكودينج_توكين_إلى_تشارس": "tokenizers.Encoding.token_to_chars",
+    "مجزئات_ينكودينج_توكين_إلى_كلمة": "tokenizers.Encoding.token_to_word",
+    "مجزئات_ينكودينج_حرف_إلى_توكين": "tokenizers.Encoding.char_to_token",
+    "مجزئات_ينكودينج_حرف_إلى_كلمة": "tokenizers.Encoding.char_to_word",
+    "مجزئات_ينكودينج_حشو": "tokenizers.Encoding.pad",
+    "مجزئات_ينكودينج_ضبط_تسلسل_يد": "tokenizers.Encoding.set_sequence_id",
+    "مجزئات_ينكودينج_كلمة_إلى_تشارس": "tokenizers.Encoding.word_to_chars",
+    "مجزئات_ينكودينج_كلمة_إلى_توكينس": "tokenizers.Encoding.word_to_tokens",
+    "مجزئات_ينكودينج_ميرج": "tokenizers.Encoding.merge",
+}
+
+TOKENIZERS_CONSTS = {
+}
+
+IMPORT_MODULES = ['tokenizers', 'tokenizers.decoders', 'tokenizers.implementations.base_tokenizer', 'tokenizers.implementations.bert_wordpiece', 'tokenizers.implementations.byte_level_bpe', 'tokenizers.implementations.char_level_bpe', 'tokenizers.implementations.sentencepiece_bpe', 'tokenizers.implementations.sentencepiece_unigram', 'tokenizers.models', 'tokenizers.normalizers', 'tokenizers.pre_tokenizers', 'tokenizers.processors', 'tokenizers.tools.visualizer', 'tokenizers.trainers']
+IMPORT_CHECK = r"(?<![\w.])(?:tokenizers)\."
+IMPORT_STATEMENT = "import " + ", ".join(IMPORT_MODULES)
+
+TOKENIZERS_HELP = [
+    "# tokenizers - تجزئة النصوص السريعة",
+]
+
+_TOKENIZERS_TOKEN = re.compile(
+    r"(?P<dot>\.)?"
+    r"(?P<word>(?!\d)[\w\u064B-\u065F\u0670]+)"
+    r"(?P<open>\s*\()?"
+)
+
+USER_NAMES = set()
+
+
+def _tokenizers_replace(match):
+    dot = match.group("dot")
+    word = match.group("word")
+    open_paren = match.group("open")
+    if word in USER_NAMES:
+        return match.group(0)
+    if dot:
+        return match.group(0)
+    if word in TOKENIZERS_CONSTS:
+        return TOKENIZERS_CONSTS[word]
+    if word in TOKENIZERS_FUNCS:
+        return TOKENIZERS_FUNCS[word] + (open_paren or "")
+    return match.group(0)
+
+
+def TOKENIZERS_SUBSTITUTE(text):
+    """يترجم كلمات المكتبة في نص واحد ويُرجع المترجم."""
+    if not text:
+        return text
+    return _TOKENIZERS_TOKEN.sub(_tokenizers_replace, text)
